@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>플라즈마 식각 공정 시뮬레이터 V5.2</title>
+<style>
+:root{
+  --bg:#070b18; --panel:rgba(18,27,55,.78); --panel2:rgba(11,17,36,.86);
+  --line:rgba(129,151,255,.22); --txt:#eef3ff; --muted:#9dadce;
+  --cyan:#4de6ff; --purple:#a770ff; --green:#62f6a2; --yellow:#ffd166; --red:#ff5d78;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Segoe UI','Malgun Gothic',sans-serif;background:radial-gradient(circle at top left,#15204b 0,#070b18 38%,#040610 100%);color:var(--txt);overflow-x:hidden}
+.header{padding:24px 28px 12px;display:flex;justify-content:space-between;align-items:end;gap:20px}
+.header h1{margin:0;font-size:30px;letter-spacing:-.5px}.header p{margin:6px 0 0;color:var(--muted)}
+.badge{border:1px solid var(--line);padding:9px 14px;border-radius:999px;background:rgba(77,230,255,.08);color:var(--cyan);font-weight:700}
+.wrap{display:grid;grid-template-columns:330px 1fr;gap:18px;padding:14px 24px 28px}.card{background:var(--panel);border:1px solid var(--line);box-shadow:0 18px 60px rgba(0,0,0,.35);border-radius:20px;padding:18px;backdrop-filter:blur(12px)}
+h2{font-size:17px;margin:0 0 14px;color:#dce6ff}.control label{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-top:13px}select,input[type=range]{width:100%;margin-top:8px}select{padding:11px;border-radius:12px;background:#0c1329;color:var(--txt);border:1px solid var(--line)}
+input[type=range]{accent-color:var(--cyan)}.btns{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:16px}.btn{border:0;border-radius:13px;padding:12px 10px;color:#06101d;font-weight:900;cursor:pointer;background:linear-gradient(135deg,var(--cyan),var(--green));box-shadow:0 8px 24px rgba(77,230,255,.18)}.btn.secondary{background:linear-gradient(135deg,#d4b5ff,#7aa6ff)}.btn.dark{background:#17203d;color:#dce6ff;border:1px solid var(--line);box-shadow:none}.btn.warn{background:linear-gradient(135deg,#ffd166,#ff8b5d)}
+.grid{display:grid;grid-template-columns:1.05fr .95fr;gap:18px}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}.metric{background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:13px}.metric .k{font-size:12px;color:var(--muted)}.metric .v{font-size:22px;font-weight:900;margin-top:5px}.metric .unit{font-size:12px;color:var(--muted)}
+.chamber{height:430px;position:relative;overflow:hidden;background:linear-gradient(180deg,#101a3b,#071025);border:1px solid var(--line);border-radius:20px}.coil{position:absolute;left:55px;right:55px;top:24px;height:42px;border:3px solid rgba(77,230,255,.6);border-radius:50%;filter:drop-shadow(0 0 14px rgba(77,230,255,.7))}.plasma{position:absolute;left:50%;top:70px;width:76%;height:115px;border-radius:50%;background:radial-gradient(circle at center,rgba(167,112,255,.48),rgba(77,230,255,.14),transparent 70%);filter:blur(.2px);transform:translateX(-50%);transform-origin:center center;animation:pulse 1.8s infinite alternate}.particle{position:absolute;width:7px;height:7px;border-radius:50%;opacity:.9;animation:float 2.8s infinite ease-in-out}.electron{background:var(--cyan);box-shadow:0 0 10px var(--cyan)}.ion{background:var(--purple);box-shadow:0 0 10px var(--purple)}.radical{background:var(--green);box-shadow:0 0 10px var(--green)}
+@keyframes pulse{from{transform:translateX(-50%) scale(.96);opacity:.65}to{transform:translateX(-50%) scale(1.04);opacity:1}}@keyframes float{0%,100%{transform:translate(0,0)}50%{transform:translate(14px,-10px)}}
+.arrow{position:absolute;top:190px;width:2px;height:86px;background:linear-gradient(var(--purple),transparent);animation:fall 1.1s infinite}.arrow:after{content:'';position:absolute;bottom:0;left:-5px;border-left:6px solid transparent;border-right:6px solid transparent;border-top:10px solid var(--purple)}@keyframes fall{from{transform:translateY(-14px);opacity:.2}to{transform:translateY(20px);opacity:1}}
+.waferBox{position:absolute;left:58px;right:58px;bottom:42px;height:142px}.mask{height:30px;background:#56606f;border-radius:8px 8px 0 0;display:flex;align-items:center;justify-content:center;font-size:12px;color:white;position:relative}.maskGap{position:absolute;top:0;left:50%;transform:translateX(-50%);height:30px;background:#111a33}.wafer{height:112px;background:linear-gradient(180deg,#9cc6ff,#5a7fb8);border-radius:0 0 18px 18px;position:relative;overflow:hidden;display:flex;align-items:end;justify-content:center;color:#071025;font-weight:800}.trench{position:absolute;top:0;left:50%;transform:translateX(-50%);background:#061024;border-left:1px solid rgba(255,255,255,.25);border-right:1px solid rgba(255,255,255,.25)}.labels{position:absolute;left:16px;bottom:10px;color:var(--muted);font-size:12px;line-height:1.8}.eq{font-family:Consolas,monospace;background:#081125;border:1px solid var(--line);border-radius:14px;padding:12px;color:#cfe5ff;font-size:13px;line-height:1.6}.analysis{min-height:102px;color:#dce6ff;line-height:1.55}.scoreRow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.score{border-radius:14px;padding:12px;background:#0b132a;border:1px solid var(--line)}.stars{font-size:20px;letter-spacing:2px}.charts{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}canvas.chart{width:100%;height:230px;background:#081125;border:1px solid var(--line);border-radius:16px}.experiments table{width:100%;border-collapse:collapse;font-size:13px}.experiments th,.experiments td{padding:8px;border-bottom:1px solid var(--line);text-align:left}.footer{color:var(--muted);font-size:12px;margin-top:12px}
+@media(max-width:1050px){.wrap{grid-template-columns:1fr}.grid{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(2,1fr)}.charts{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="header"><div><h1>플라즈마 식각 공정 시뮬레이터 V5.2</h1><p>공정 성능·선택비·온실가스 영향을 동시에 비교하는 웹 기반 가상 실험실</p></div><div class="badge">브라우저 실행형 시뮬레이터</div></div>
+<div class="wrap">
+  <section class="card control">
+    <h2>공정 조건 설정</h2>
+    <label>공정가스 <span id="gasName">CF₄</span></label><select id="gas"><option>CF4</option><option>CHF3</option><option>C4F8</option><option>SF6</option><option>NF3</option><option>저GWP 대체가스</option></select>
+    <label>RF 전력 <span id="rfVal">200 W</span></label><input id="rf" type="range" min="50" max="320" value="200">
+    <label>압력 <span id="pVal">40 mTorr</span></label><input id="pressure" type="range" min="10" max="100" value="40">
+    <label>라디칼 농도 <span id="rVal">1.0</span></label><input id="radical" type="range" min="0.3" max="2.0" step="0.1" value="1.0">
+    <label>공정가스 배출량 <span id="eVal">1.0</span></label><input id="emission" type="range" min="0.2" max="3.0" step="0.1" value="1.0">
+    <div class="btns"><button class="btn" onclick="startSim()">시뮬레이션 실행</button><button class="btn secondary" onclick="recommend('balanced')">균형형 추천</button><button class="btn dark" onclick="recommend('green')">환경 우선</button><button class="btn warn" onclick="recommend('performance')">성능 우선</button><button class="btn dark" onclick="saveExperiment()">실험 저장</button><button class="btn dark" onclick="window.print()">PDF 저장</button></div>
+    <div class="footer">※ 수치는 공정 이해를 위한 단순화 모델이며 실제 장비값과 다를 수 있음.</div>
+  </section>
+  <main>
+    <div class="metrics">
+      <div class="metric"><div class="k">식각속도</div><div class="v" id="etchM">0</div><div class="unit">nm/min</div></div>
+      <div class="metric"><div class="k">선택비</div><div class="v" id="selM">0</div><div class="unit">Etch / Mask</div></div>
+      <div class="metric"><div class="k">누적 배출량</div><div class="v" id="emM">0</div><div class="unit">∫G(t)dt</div></div>
+      <div class="metric"><div class="k">CO₂ 환산 영향</div><div class="v" id="co2M">0</div><div class="unit">상대지수</div></div>
+    </div>
+    <div class="grid">
+      <section class="card chamber" id="chamber"><div class="coil"></div><div class="plasma"></div><div class="labels">RF Coil<br>Plasma<br>Ion / Radical<br>Mask / Wafer</div><div class="waferBox"><div class="mask">마스크<div class="maskGap" id="maskGap"></div></div><div class="wafer">웨이퍼<div class="trench" id="trench"></div></div></div></section>
+      <section class="card">
+        <h2>실시간 분석</h2><div class="analysis" id="analysis">조건을 설정하고 시뮬레이션을 실행하세요.</div>
+        <div class="scoreRow"><div class="score"><b>공정 효율</b><div class="stars" id="effStars">☆☆☆☆☆</div></div><div class="score"><b>환경성</b><div class="stars" id="envStars">☆☆☆☆☆</div></div></div>
+        <h2 style="margin-top:16px">적용 식</h2><div class="eq">식각속도 = 반응계수 × 라디칼농도 × 이온에너지 × 압력계수<br>선택비 = 식각속도 ÷ 마스크 손상속도<br>누적 배출량 E = ∫₀ᵀ G(t)dt<br>환경영향 = E × GWP</div>
+      </section>
+    </div>
+    <div class="charts"><canvas class="chart" id="gt"></canvas><canvas class="chart" id="bar"></canvas><canvas class="chart" id="compare"></canvas><canvas class="chart" id="integral"></canvas></div>
+    <section class="card experiments" style="margin-top:18px"><h2>실험 저장 비교표</h2><table><thead><tr><th>가스</th><th>RF</th><th>압력</th><th>식각속도</th><th>선택비</th><th>환경영향</th></tr></thead><tbody id="expBody"></tbody></table></section>
+  </main>
+</div>
+<script>
+const gases={CF4:{label:'CF₄',reaction:1.00,gwp:7390},CHF3:{label:'CHF₃',reaction:.85,gwp:14800},C4F8:{label:'C₄F₈',reaction:.78,gwp:9540},SF6:{label:'SF₆',reaction:1.30,gwp:25200},NF3:{label:'NF₃',reaction:.92,gwp:17200},'저GWP 대체가스':{label:'저GWP 대체가스',reaction:.72,gwp:500}};
+let current=null, anim=null, progress=1;
+function $(id){return document.getElementById(id)}
+function val(){let g=$('gas').value, rf=+$('rf').value, p=+$('pressure').value, r=+$('radical').value, e=+$('emission').value;return{g,rf,p,r,e}}
+function calc(o=val()){
+ let gas=gases[o.g], ion=o.rf*.8, pf=100/(o.p+30), etch=gas.reaction*o.r*ion*pf, mask=.12*ion*(1+Math.max(0,o.rf-220)/450), sel=etch/mask;
+ let data=[], integ=0, prev=0; for(let i=0;i<=80;i++){let t=10*i/80; let G=o.e*(1+.055*t+.025*Math.sin(t*1.2))*(gas.gwp/7390); if(i>0) integ+=(G+prev)/2*(10/80); prev=G; data.push({t,G,integ});}
+ let env=integ*gas.gwp/1000; return {...o,gas,ion,etch,mask,sel,data,total:integ,env,gwp:gas.gwp};
+}
+function updateLabels(){let o=val();$('gasName').textContent=gases[o.g].label;$('rfVal').textContent=o.rf+' W';$('pVal').textContent=o.p+' mTorr';$('rVal').textContent=o.r.toFixed(1);$('eVal').textContent=o.e.toFixed(1)}
+['gas','rf','pressure','radical','emission'].forEach(id=>$(id).addEventListener('input',()=>{updateLabels(); quickUpdate();}));
+function stars(n){return '★'.repeat(Math.max(0,Math.min(5,n)))+'☆'.repeat(5-Math.max(0,Math.min(5,n)))}
+function quickUpdate(){current=calc(); renderAll(1,false)}
+function startSim(){current=calc(); progress=0; if(anim) cancelAnimationFrame(anim); let st=performance.now(); function frame(now){progress=Math.min(1,(now-st)/1800); renderAll(progress,true); if(progress<1) anim=requestAnimationFrame(frame);} anim=requestAnimationFrame(frame)}
+function renderAll(prog=1,animate=false){let c=current||calc(); $('etchM').textContent=(c.etch*prog).toFixed(1); $('selM').textContent=c.sel.toFixed(2); $('emM').textContent=(c.total*prog).toFixed(2); $('co2M').textContent=(c.env*prog).toFixed(1);
+ let eff=Math.round(Math.min(5, Math.max(1, c.sel/2 + c.etch/120))); let envScore=Math.round(Math.max(1,5-Math.min(4,c.env/120))); $('effStars').textContent=stars(eff); $('envStars').textContent=stars(envScore);
+ let msg=''; if(c.sel>=7) msg+='선택비가 높아 마스크 손상은 비교적 작고 미세 패턴 유지에 유리합니다. '; else msg+='선택비가 낮아 마스크 손상 가능성이 있어 RF 전력 또는 압력 조절이 필요합니다. ';
+ if(c.gwp>10000) msg+='다만 선택 가스의 GWP가 높아 누적 배출량이 작아도 환경영향이 크게 계산됩니다. '; else msg+='GWP가 낮아 환경 부담 감소에 유리합니다. ';
+ msg+='최적 조건은 단순히 식각속도가 큰 조건이 아니라 선택비와 환경영향을 함께 만족하는 조건입니다.'; $('analysis').textContent=msg;
+ drawChamber(c,prog); drawGt(c,prog); drawBar(c,prog); drawCompare(c); drawIntegral(c,prog);
+}
+function makeParticles(){let chamber=$('chamber'); const center=chamber.clientWidth/2; for(let i=0;i<42;i++){let s=document.createElement('div'); s.className='particle '+(['electron','ion','radical'][i%3]); let rx=(Math.random()*125-62); let ry=(Math.random()*80-40); s.style.left=(center+rx)+'px'; s.style.top=(126+ry)+'px'; s.style.animationDelay=(Math.random()*2)+'s'; chamber.appendChild(s)} const offsets=[-96,-72,-48,-24,0,24,48,72,96]; offsets.forEach((off,i)=>{let a=document.createElement('div'); a.className='arrow'; a.style.left=(center+off)+'px'; a.style.animationDelay=(i*.08)+'s'; chamber.appendChild(a)})}
+function drawChamber(c,prog){let depth=Math.min(108,c.etch*.65*prog), width=Math.max(28,85-c.sel*5), gap=Math.max(28,width*.75); $('trench').style.width=width+'px'; $('trench').style.height=depth+'px'; $('maskGap').style.width=gap+'px'; document.querySelector('.plasma').style.opacity=Math.min(1,.35+c.rf/360); document.querySelector('.plasma').style.transform=`translateX(-50%) scale(${.9+c.rf/800})`;
+ document.querySelector('.plasma').style.width=(70+Math.min(10,c.rf/40))+'%';}
+function ctx(id){let cv=$(id), dpr=window.devicePixelRatio||1, rect=cv.getBoundingClientRect(); cv.width=rect.width*dpr; cv.height=rect.height*dpr; let x=cv.getContext('2d'); x.scale(dpr,dpr); return{x,w:rect.width,h:rect.height}}
+function axes(x,w,h,title){x.clearRect(0,0,w,h); x.fillStyle='#dce6ff'; x.font='700 14px Segoe UI'; x.fillText(title,14,24); x.strokeStyle='rgba(157,173,206,.22)'; x.lineWidth=1; for(let i=0;i<4;i++){let y=45+i*(h-65)/3; x.beginPath(); x.moveTo(35,y); x.lineTo(w-15,y); x.stroke();}}
+function drawGt(c,prog){let {x,w,h}=ctx('gt'); axes(x,w,h,'G(t) 배출속도 실시간 그래프'); let n=Math.floor(c.data.length*prog); if(n<2)return; let max=Math.max(...c.data.map(d=>d.G))*1.1; x.strokeStyle='#4de6ff'; x.lineWidth=3; x.beginPath(); for(let i=0;i<n;i++){let px=35+c.data[i].t/10*(w-55), py=h-25-c.data[i].G/max*(h-70); i?x.lineTo(px,py):x.moveTo(px,py)} x.stroke(); x.fillStyle='rgba(77,230,255,.16)'; x.lineTo(35+c.data[n-1].t/10*(w-55),h-25); x.lineTo(35,h-25); x.fill();}
+function drawBar(c,prog){let {x,w,h}=ctx('bar'); axes(x,w,h,'공정 성능 비교'); let vals=[c.etch*prog,c.mask,c.sel*10], labs=['식각속도','마스크손상','선택비×10'], max=Math.max(...vals)*1.25; vals.forEach((v,i)=>{let bw=(w-80)/3*.58, px=50+i*(w-80)/3, bh=v/max*(h-75); x.fillStyle=['#4de6ff','#ff5d78','#62f6a2'][i]; x.fillRect(px,h-25-bh,bw,bh); x.fillStyle='#dce6ff'; x.font='12px Segoe UI'; x.fillText(labs[i],px-4,h-8);});}
+function drawCompare(c){let {x,w,h}=ctx('compare'); axes(x,w,h,'가스별 환경영향 비교'); let names=Object.keys(gases), base=c.total; let vals=names.map(n=>base*gases[n].gwp/1000), max=Math.max(...vals)*1.15; names.forEach((n,i)=>{let bw=(w-55)/names.length*.62, px=40+i*(w-55)/names.length, bh=vals[i]/max*(h-75); x.fillStyle=n==='저GWP 대체가스'?'#62f6a2':'#a770ff'; x.fillRect(px,h-25-bh,bw,bh); x.save(); x.translate(px+2,h-8); x.rotate(-.35); x.fillStyle='#dce6ff'; x.font='11px Segoe UI'; x.fillText(gases[n].label,0,0); x.restore();});}
+function drawIntegral(c,prog){let {x,w,h}=ctx('integral'); axes(x,w,h,'누적 배출량 E = ∫G(t)dt'); let n=Math.floor(c.data.length*prog); if(n<2)return; let max=Math.max(...c.data.map(d=>d.integ))*1.1; x.strokeStyle='#ffd166'; x.lineWidth=3; x.beginPath(); for(let i=0;i<n;i++){let px=35+c.data[i].t/10*(w-55), py=h-25-c.data[i].integ/max*(h-70); i?x.lineTo(px,py):x.moveTo(px,py)} x.stroke(); x.fillStyle='#ffd166'; x.font='700 13px Segoe UI'; x.fillText('현재 적분값: '+(c.total*prog).toFixed(2),w-170,24);}
+function recommend(mode){let best=null; Object.keys(gases).forEach(g=>{for(let rf=80;rf<=280;rf+=20)for(let p=20;p<=80;p+=10){let o={g,rf,p,r:1.2,e:.8}; let c=calc(o); let perf=c.etch/20+c.sel*8, green=300/(1+c.env), bal=perf+green; let score=mode==='green'?green+c.sel*3:mode==='performance'?perf-green*.05:bal; if(!best||score>best.score)best={...o,score};}}); $('gas').value=best.g; $('rf').value=best.rf; $('pressure').value=best.p; $('radical').value=best.r; $('emission').value=best.e; updateLabels(); startSim();}
+function saveExperiment(){let c=current||calc(); let tr=document.createElement('tr'); tr.innerHTML=`<td>${c.gas.label}</td><td>${c.rf}W</td><td>${c.p}mTorr</td><td>${c.etch.toFixed(1)}</td><td>${c.sel.toFixed(2)}</td><td>${c.env.toFixed(1)}</td>`; $('expBody').appendChild(tr)}
+makeParticles(); updateLabels(); quickUpdate();
+</script>
+</body>
+</html>
